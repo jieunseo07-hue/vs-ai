@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f4f5f7;
+  --ink: #111113;
+  --ink-muted: #646873;
+  --divider: #e4e6eb;
+  --border-strong: #d1d5de;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans KR", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", "IBM Plex Sans KR", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined rainbow gradient accent: ONLY for the AI part of VS AI and the filled timer bar */
+.rainbow-ai-text {
+  background: linear-gradient(
+    90deg,
+    #f0485e 0%,
+    #f97316 20%,
+    #eab308 40%,
+    #10b981 60%,
+    #3b82f6 80%,
+    #8b5cf6 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rainbow-timer-fill {
+  background: linear-gradient(
+    90deg,
+    #f0485e 0%,
+    #f97316 20%,
+    #eab308 40%,
+    #10b981 60%,
+    #3b82f6 80%,
+    #8b5cf6 100%
+  );
+}
+
+.btn-transition {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-transition:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+@keyframes vsai-confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.45) rotate(0deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx) * 0.45), calc(var(--ty) * 0.55)) scale(1) rotate(calc(var(--rot) * 0.35));
+  }
+  72% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(var(--ty) + 24px)) scale(0.82) rotate(var(--rot));
+  }
+}
+
+.player-confetti-piece {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: vsai-confetti-burst 1050ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+}
+
+.player-static-win-accent {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-transition,
+  .btn-transition:not(:disabled):active {
+    transition: none;
+    transform: none;
+  }
+
+  .player-confetti-piece {
+    animation: none;
+    display: none;
+  }
+
+  .player-static-win-accent {
+    display: flex;
+  }
+}
+
+/* Deterministic responsive grid for ArenaStage (no conflicting col-span/col-start/order utilities) */
+.arena-grid {
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "rival reference"
+    "player player";
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.arena-reference {
+  grid-area: reference;
+  min-width: 0;
+}
+
+.arena-player {
+  grid-area: player;
+  min-width: 0;
+}
+
+.arena-rival {
+  grid-area: rival;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .arena-grid {
+    gap: 1rem;
+    grid-template-areas:
+      "reference reference"
+      "player rival";
+  }
+
+  .arena-reference {
+    width: 100%;
+    max-width: 240px;
+    justify-self: center;
+  }
+}
+
+@media (min-width: 1000px) {
+  .arena-grid {
+    max-width: min(100%, max(640px, calc((100dvh - 235px) * 2.6)));
+    gap: 1.25rem;
+    grid-template-columns: clamp(140px, 16vw, 216px) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "reference player rival";
+  }
+
+  .arena-reference {
+    max-width: none;
+    justify-self: stretch;
+  }
+}
